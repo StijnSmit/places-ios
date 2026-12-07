@@ -29,8 +29,10 @@ struct CustomLocationView: View {
                 Section {
                     // decimalPad has no minus sign, which western and southern coordinates need.
                     TextField("Latitude", text: $latitude, prompt: Text("Latitude, -90 to 90"))
+                        .accessibilityLabel("Latitude") // with a prompt, the title alone is not exposed
                         .focused($isLatitudeFocused)
                     TextField("Longitude", text: $longitude, prompt: Text("Longitude, -180 to 180"))
+                        .accessibilityLabel("Longitude")
                 } footer: {
                     if showsValidationMessage {
                         Text("Enter a latitude between -90 and 90 and a longitude between -180 and 180.")
