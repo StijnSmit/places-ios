@@ -41,4 +41,10 @@ struct LocationTests {
     func rejectsUserInputThatIsNotACoordinate(latitudeText: String, longitudeText: String) {
         #expect(Location(latitudeText: latitudeText, longitudeText: longitudeText) == nil)
     }
+
+    @Test func opensInWikipediaAtItsOwnCoordinates() {
+        let location = Location(name: "Madrid", latitude: 40.4380638, longitude: -3.7495758)
+
+        #expect(location.wikipediaDestination == .places(latitude: 40.4380638, longitude: -3.7495758))
+    }
 }

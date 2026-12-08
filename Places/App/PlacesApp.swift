@@ -13,7 +13,7 @@ struct PlacesApp: App {
     var body: some Scene {
         WindowGroup {
             LocationsView(
-                viewModel: LocationsViewModel(
+                model: LocationsModel(
                     repository: RemoteLocationsRepository(),
                     urlOpener: SystemURLOpener()
                 )

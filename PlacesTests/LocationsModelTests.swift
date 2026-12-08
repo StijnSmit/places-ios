@@ -10,89 +10,93 @@ import Testing
 @testable import Places
 
 @MainActor
-struct LocationsViewModelTests {
+struct LocationsModelTests {
+    private struct Landmark: WikipediaOpenable {
+        let wikipediaDestination = WikipediaDestination.places(latitude: 48.8584, longitude: 2.2945)
+    }
+
     private let repository = StubLocationsRepository(.success([.amsterdam]))
     private let failure = Result<[Location], any Error>.failure(URLError(.notConnectedToInternet))
 
-    private func makeViewModel(urlOpener: SpyURLOpener = SpyURLOpener()) -> LocationsViewModel {
-        LocationsViewModel(repository: repository, urlOpener: urlOpener)
+    private func makeModel(urlOpener: SpyURLOpener = SpyURLOpener()) -> LocationsModel {
+        LocationsModel(repository: repository, urlOpener: urlOpener)
     }
 
     // MARK: Loading
 
     @Test func showsLoadingUntilTheFirstLoad() {
-        #expect(makeViewModel().state == .loading)
+        #expect(makeModel().state == .loading)
     }
 
     @Test func loadShowsTheLocations() async {
-        let viewModel = makeViewModel()
+        let model = makeModel()
 
-        await viewModel.load()
+        await model.load()
 
-        #expect(viewModel.state == .loaded([.amsterdam]))
+        #expect(model.state == .loaded([.amsterdam]))
     }
 
     @Test func failedLoadShowsTheFailedStateWithoutAnAlert() async {
         repository.result = failure
-        let viewModel = makeViewModel()
+        let model = makeModel()
 
-        await viewModel.load()
+        await model.load()
 
-        #expect(viewModel.state == .failed)
-        #expect(viewModel.error == nil)
+        #expect(model.state == .failed)
+        #expect(model.error == nil)
     }
 
     @Test func retryAfterAFailedLoadShowsTheLocations() async {
         repository.result = failure
-        let viewModel = makeViewModel()
-        await viewModel.load()
+        let model = makeModel()
+        await model.load()
 
         repository.result = .success([.amsterdam])
-        await viewModel.load()
+        await model.load()
 
-        #expect(viewModel.state == .loaded([.amsterdam]))
+        #expect(model.state == .loaded([.amsterdam]))
     }
 
     // MARK: Refreshing
 
     @Test func refreshReplacesTheLocations() async {
-        let viewModel = makeViewModel()
-        await viewModel.load()
+        let model = makeModel()
+        await model.load()
 
         repository.result = .success([.mumbai])
-        await viewModel.refresh()
+        await model.refresh()
 
-        #expect(viewModel.state == .loaded([.mumbai]))
+        #expect(model.state == .loaded([.mumbai]))
     }
 
     @Test func failedRefreshKeepsTheLocationsAndAlerts() async {
-        let viewModel = makeViewModel()
-        await viewModel.load()
+        let model = makeModel()
+        await model.load()
 
         repository.result = failure
-        await viewModel.refresh()
+        await model.refresh()
 
-        #expect(viewModel.state == .loaded([.amsterdam]))
-        #expect(viewModel.error == .refreshFailed)
+        #expect(model.state == .loaded([.amsterdam]))
+        #expect(model.error == .refreshFailed)
     }
 
     // MARK: Opening
 
-    @Test func openHandsTheWikipediaLinkForTheLocationToTheSystem() async {
+    @Test func openHandsTheItemsWikipediaLinkToTheSystem() async {
         let urlOpener = SpyURLOpener()
-        let viewModel = makeViewModel(urlOpener: urlOpener)
+        let model = makeModel(urlOpener: urlOpener)
 
-        await viewModel.open(.mumbai)
+        await model.open(Landmark())
 
-        #expect(urlOpener.openedURLs == [WikipediaDeepLink.places(at: .mumbai)])
-        #expect(viewModel.error == nil)
+        #expect(urlOpener.openedURLs == [Landmark().wikipediaDestination.url])
+        #expect(model.error == nil)
     }
 
     @Test func openAlertsWhenWikipediaIsNotInstalled() async {
-        let viewModel = makeViewModel(urlOpener: SpyURLOpener(canOpen: false))
+        let model = makeModel(urlOpener: SpyURLOpener(canOpen: false))
 
-        await viewModel.open(.mumbai)
+        await model.open(Location.mumbai)
 
-        #expect(viewModel.error == .wikipediaUnavailable)
+        #expect(model.error == .wikipediaUnavailable)
     }
 }

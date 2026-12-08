@@ -8,11 +8,11 @@
 import SwiftUI
 
 struct LocationsView: View {
-    @State private var viewModel: LocationsViewModel
+    @State private var model: LocationsModel
     @State private var isEnteringCustomLocation = false
 
-    init(viewModel: LocationsViewModel) {
-        _viewModel = State(initialValue: viewModel)
+    init(model: LocationsModel) {
+        _model = State(initialValue: model)
     }
 
     var body: some View {
@@ -27,12 +27,12 @@ struct LocationsView: View {
                 }
         }
         .task {
-            await viewModel.load()
+            await model.load()
         }
         .sheet(isPresented: $isEnteringCustomLocation) {
             CustomLocationView(onOpen: open)
         }
-        .alert(isPresented: isShowingError, error: viewModel.error) { _ in
+        .alert(isPresented: isShowingError, error: model.error) { _ in
             Button("OK", role: .cancel) {}
         } message: { error in
             Text(error.recoverySuggestion ?? "")
@@ -41,7 +41,7 @@ struct LocationsView: View {
 
     @ViewBuilder
     private var content: some View {
-        switch viewModel.state {
+        switch model.state {
         case .loading:
             ProgressView("Loading locations…")
         case .failed:
@@ -51,7 +51,7 @@ struct LocationsView: View {
                 Text("Check your connection and try again.")
             } actions: {
                 Button("Try Again") {
-                    Task { await viewModel.load() }
+                    Task { await model.load() }
                 }
             }
         case .loaded(let locations) where locations.isEmpty:
@@ -68,21 +68,21 @@ struct LocationsView: View {
                 .accessibilityHint("Opens this location in Wikipedia")
             }
             .refreshable {
-                await viewModel.refresh()
+                await model.refresh()
             }
         }
     }
 
-    /// The alert is shown for as long as the view model has an error; dismissing it clears the error.
+    /// The alert is shown for as long as the model has an error; dismissing it clears the error.
     private var isShowingError: Binding<Bool> {
         Binding {
-            viewModel.error != nil
+            model.error != nil
         } set: { isShowing in
-            if !isShowing { viewModel.error = nil }
+            if !isShowing { model.error = nil }
         }
     }
 
     private func open(_ location: Location) {
-        Task { await viewModel.open(location) }
+        Task { await model.open(location) }
     }
 }
