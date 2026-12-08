@@ -26,7 +26,7 @@ final class WikipediaDeepLinkUITests: PlacesUITestCase {
         openCustomLocationForm()
         enterCoordinates(latitude: "-33.8688", longitude: "151.2093")
 
-        try tapAndExpectWikipedia { places.buttons["Open"].tap() }
+        try tapAndExpectWikipedia { places.buttons["Open in Wikipedia"].tap() }
 
         assertPlacesTabIsShown()
     }

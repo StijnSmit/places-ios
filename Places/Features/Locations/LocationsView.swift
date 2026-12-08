@@ -10,21 +10,27 @@ import SwiftUI
 struct LocationsView: View {
     @State private var model: LocationsModel
     @State private var isEnteringCustomLocation = false
+    /// Counts opened locations; each change plays the selection haptic.
+    @State private var openCount = 0
 
     init(model: LocationsModel) {
         _model = State(initialValue: model)
     }
 
     var body: some View {
-        NavigationStack {
+        VStack(spacing: 0) {
+            LocationsHeader()
             content
-                .navigationTitle("Places")
-                .toolbar {
-                    Button("Custom Location", systemImage: "mappin.and.ellipse") {
-                        isEnteringCustomLocation = true
-                    }
-                    .accessibilityHint("Enter coordinates to open in Wikipedia")
-                }
+                .motion(.easeInOut(duration: 0.3), value: model.state)
+        }
+        .background(Color(.base))
+        .safeAreaInset(edge: .bottom) {
+            ProminentButton(title: "Custom Location", systemImage: "scope") {
+                isEnteringCustomLocation = true
+            }
+            .accessibilityHint("Enter coordinates to open in Wikipedia")
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
         }
         .task {
             await model.load()
@@ -37,6 +43,7 @@ struct LocationsView: View {
         } message: { error in
             Text(error.recoverySuggestion ?? "")
         }
+        .sensoryFeedback(.selection, trigger: openCount)
     }
 
     @ViewBuilder
@@ -44,6 +51,8 @@ struct LocationsView: View {
         switch model.state {
         case .loading:
             ProgressView("Loading locations…")
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .transition(.opacity)
         case .failed:
             ContentUnavailableView {
                 Label("Could Not Load Locations", systemImage: "wifi.exclamationmark")
@@ -53,23 +62,26 @@ struct LocationsView: View {
                 Button("Try Again") {
                     Task { await model.load() }
                 }
+                .buttonStyle(.bordered)
             }
+            .transition(.opacity)
         case .loaded(let locations) where locations.isEmpty:
             ContentUnavailableView("No Locations", systemImage: "mappin.slash")
+                .transition(.opacity)
         case .loaded(let locations):
             // shortcut: rows are identified by value because the feed has no ids; switch to ids if it gets them.
-            List(locations, id: \.self) { location in
-                Button {
+            List(Array(locations.enumerated()), id: \.element) { index, location in
+                LocationRow(location: location) {
                     open(location)
-                } label: {
-                    LocationRow(location: location)
                 }
-                .tint(.primary) // rows read as content, not as blue links
-                .accessibilityHint("Opens this location in Wikipedia")
+                .reveal(index: index)
+                .listRowBackground(Color(.paper))
             }
+            .scrollContentBackground(.hidden)
             .refreshable {
                 await model.refresh()
             }
+            .transition(.opacity)
         }
     }
 
@@ -83,6 +95,7 @@ struct LocationsView: View {
     }
 
     private func open(_ location: Location) {
+        openCount += 1
         Task { await model.open(location) }
     }
 }

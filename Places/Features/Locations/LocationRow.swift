@@ -7,20 +7,45 @@
 
 import SwiftUI
 
+/// A tappable location: pin, name, coordinates and an arrow that says it opens elsewhere.
 struct LocationRow: View {
     let location: Location
+    let onOpen: () -> Void
+    @State private var taps = 0
 
     var body: some View {
-        VStack(alignment: .leading) {
-            Text(name)
-                .font(.headline)
-            Text(verbatim: "\(latitude), \(longitude)")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+        Button {
+            taps += 1
+            onOpen()
+        } label: {
+            HStack(spacing: 14) {
+                PinBadge(bounces: taps)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(name)
+                        .font(.headline)
+                        .fontDesign(.serif)
+                        .italic(isUnnamed)
+                        .foregroundStyle(isUnnamed ? .secondary : .primary)
+                    Text(verbatim: "\(latitude), \(longitude)")
+                        .font(.subheadline.monospacedDigit())
+                        .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 8)
+                Image(systemName: "arrow.up.right")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.tint)
+            }
+            .padding(.vertical, 4)
+            // One VoiceOver element that says what the numbers mean, instead of two bare texts.
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(name), latitude \(latitude), longitude \(longitude)")
         }
-        // One VoiceOver element that says what the numbers mean, instead of two bare texts.
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(name), latitude \(latitude), longitude \(longitude)")
+        .buttonStyle(PressableButtonStyle())
+        .accessibilityHint("Opens this location in Wikipedia")
+    }
+
+    private var isUnnamed: Bool {
+        location.name == nil
     }
 
     private var name: String {

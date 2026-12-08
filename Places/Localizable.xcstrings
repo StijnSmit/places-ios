@@ -141,12 +141,12 @@
         }
       }
     },
-    "Open": {
+    "Open in Wikipedia": {
       "localizations": {
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Open"
+            "value": "Open in Wikipedia"
           }
         }
       }
@@ -157,6 +157,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Opent deze locatie in Wikipedia"
+          }
+        }
+      }
+    },
+    "Pick a location to explore it in Wikipedia.": {
+      "localizations": {
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kies een locatie om die in Wikipedia te verkennen."
           }
         }
       }

@@ -27,39 +27,60 @@ struct CustomLocationView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    CoordinateField(title: "Latitude", range: Location.latitudeRange, text: $latitude)
-                        .focused($isLatitudeFocused)
-                    CoordinateField(title: "Longitude", range: Location.longitudeRange, text: $longitude)
-                } footer: {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    VStack(spacing: 0) {
+                        CoordinateField(title: "Latitude", range: Location.latitudeRange, text: $latitude)
+                            .focused($isLatitudeFocused)
+                        Divider()
+                        CoordinateField(title: "Longitude", range: Location.longitudeRange, text: $longitude)
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                    .background(Color(.paper), in: .rect(cornerRadius: 16))
+
                     if showsValidationMessage {
                         Label("These are not valid coordinates.", systemImage: "exclamationmark.triangle")
+                            .font(.footnote)
                             .foregroundStyle(.red)
+                            .padding(.horizontal, 4)
+                            .transition(.move(edge: .top).combined(with: .opacity))
                     }
                 }
+                .motion(.easeOut(duration: 0.25), value: showsValidationMessage)
+                .padding(16)
             }
-            .navigationTitle("Custom Location")
+            .safeAreaInset(edge: .bottom) {
+                ProminentButton(title: "Open in Wikipedia", systemImage: "arrow.up.right") {
+                    guard let location else { return }
+                    dismiss()
+                    onOpen(location)
+                }
+                .disabled(location == nil)
+                .accessibilityHint("Opens this location in Wikipedia")
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+            }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text("Custom Location")
+                        .font(.headline)
+                        .fontDesign(.serif)
+                        .accessibilityAddTraits(.isHeader)
+                }
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel", role: .cancel) {
                         dismiss()
                     }
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Open") {
-                        guard let location else { return }
-                        dismiss()
-                        onOpen(location)
-                    }
-                    .disabled(location == nil)
-                    .accessibilityHint("Opens this location in Wikipedia")
                 }
             }
             .onAppear {
                 isLatitudeFocused = true
             }
         }
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+        .presentationBackground(Color(.base))
     }
 }

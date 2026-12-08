@@ -12,6 +12,8 @@ final class LocationsUITests: PlacesUITestCase {
         launchPlaces()
 
         XCTAssertTrue(locationRow("Amsterdam").waitForExistence(timeout: 10))
+        XCTAssertTrue(places.staticTexts["Places"].exists)
+        XCTAssertTrue(places.buttons["Custom Location"].exists)
         XCTAssertTrue(locationRow("Mumbai").exists)
         XCTAssertTrue(locationRow("Unnamed Location").exists)
     }
@@ -21,5 +23,6 @@ final class LocationsUITests: PlacesUITestCase {
 
         XCTAssertTrue(places.staticTexts["Could Not Load Locations"].waitForExistence(timeout: 10))
         XCTAssertTrue(places.buttons["Try Again"].exists)
+        XCTAssertTrue(places.buttons["Custom Location"].exists)
     }
 }

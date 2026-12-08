@@ -8,10 +8,10 @@
 import XCTest
 
 final class CustomLocationUITests: PlacesUITestCase {
-    func testOpenIsDisabledUntilTheCoordinatesAreValid() {
+    func testOpenInWikipediaIsDisabledUntilTheCoordinatesAreValid() {
         launchPlaces()
         openCustomLocationForm()
-        let open = places.buttons["Open"]
+        let open = places.buttons["Open in Wikipedia"]
         XCTAssertFalse(open.isEnabled)
 
         enterCoordinates(latitude: "91", longitude: "4.83")

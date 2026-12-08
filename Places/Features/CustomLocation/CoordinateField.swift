@@ -27,5 +27,6 @@ struct CoordinateField: View {
             Text(title)
                 .accessibilityHidden(true) // the field already carries this label
         }
+        .frame(minHeight: 48)
     }
 }
