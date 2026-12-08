@@ -87,6 +87,8 @@ Places/
     State/LoadState.swift              Generic loading / loaded / failed state
     URLOpening/URLOpener.swift         Protocol: hand a URL to the system
     URLOpening/SystemURLOpener.swift
+    Motion/                            Animations that step aside for Reduce Motion
+    Views/                             Shared button and press style
   Wikipedia/                           Everything about linking into Wikipedia
     WikipediaDestination.swift         The places in Wikipedia a link can open, and their URLs
     WikipediaOpenable.swift            Protocol: something that can be opened in Wikipedia
@@ -99,10 +101,13 @@ Places/
       LocationsModel.swift             Load, refresh and open; owns the screen state
       LocationsError.swift             Problems shown to the user
       LocationsView.swift
+      LocationsHeader.swift
       LocationRow.swift
+      PinBadge.swift
     CustomLocation/
       CustomLocationView.swift         Form for typed coordinates
       CoordinateField.swift            One labeled coordinate field, used twice
+  Resources/Assets.xcassets            Theme colors, light and dark
   Localizable.xcstrings                English and Dutch
 PlacesTests/
   Support/                             Stubs, a spy and fixtures
@@ -118,6 +123,12 @@ PlacesUITests/                         Click-through tests, including the jump i
 | Get locations from somewhere else, such as a cache | Write another `LocationsRepository` and pass it in `PlacesApp`. |
 | Call another endpoint | Use `HTTPClient.get` with your own `Decodable` type. |
 | Add a screen | Add a folder under `Features/` with its view and model; reuse `LoadState` and the `Core` protocols. |
+
+## Design
+
+The look borrows from the Wikipedia app it opens: the same blue accent, green map pins, and gray and paper backgrounds, taken from Wikipedia's own theme, with serif titles over a sans-serif body. Colors live in the asset catalog with a light and a dark variant.
+
+Motion is small and has a job: rows fade and rise in one after another when the list loads, the loading, list and error states cross-fade, a row gives way slightly under a press and its pin bounces, and the validation message slides in. A light haptic marks the jump to Wikipedia. All of it goes through one `motion` modifier that does nothing when Reduce Motion is on.
 
 ## Choices
 
