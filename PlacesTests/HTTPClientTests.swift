@@ -14,41 +14,29 @@ struct HTTPClientTests {
         let message: String
     }
 
-    private let client = HTTPClient(session: StubURLProtocol.session)
+    private let url = URL(string: "https://http-client.test/greeting")!
 
-    @Test func decodesSuccessfulResponse() async throws {
-        let url = URL(string: "https://http-client.test/success")!
-        StubURLProtocol.stub(url, body: #"{"message":"hello"}"#)
+    @Test func decodesBodyThatMatchesTheType() async throws {
+        let client = StubHTTPClient(json: #"{"message":"hello"}"#)
 
         let greeting = try await client.get(Greeting.self, from: url)
 
         #expect(greeting == Greeting(message: "hello"))
     }
 
-    @Test(arguments: [199, 404, 500])
-    func throwsOnUnsuccessfulStatus(status: Int) async {
-        let url = URL(string: "https://http-client.test/status/\(status)")!
-        StubURLProtocol.stub(url, status: status, body: #"{"message":"ignored"}"#)
-
-        await #expect(throws: HTTPError.unexpectedStatus(status)) {
-            try await client.get(Greeting.self, from: url)
-        }
-    }
-
     @Test func throwsOnBodyThatDoesNotMatchTheType() async {
-        let url = URL(string: "https://http-client.test/malformed")!
-        StubURLProtocol.stub(url, body: "[]")
+        let client = StubHTTPClient(json: "[]")
 
         await #expect(throws: DecodingError.self) {
             try await client.get(Greeting.self, from: url)
         }
     }
 
-    @Test func passesOnTransportErrors() async {
-        let unstubbed = URL(string: "https://http-client.test/unreachable")!
+    @Test func passesOnTheClientsError() async {
+        let client = StubHTTPClient(.failure(HTTPError.unexpectedStatus(500)))
 
-        await #expect(throws: URLError.self) {
-            try await client.get(Greeting.self, from: unstubbed)
+        await #expect(throws: HTTPError.unexpectedStatus(500)) {
+            try await client.get(Greeting.self, from: url)
         }
     }
 }

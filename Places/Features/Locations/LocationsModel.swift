@@ -1,5 +1,5 @@
 //
-//  LocationsViewModel.swift
+//  LocationsModel.swift
 //  Places
 //
 //  Created by Stijn Smit on 08/12/2026.

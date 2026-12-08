@@ -10,10 +10,8 @@ import Testing
 @testable import Places
 
 struct RemoteLocationsRepositoryTests {
-    private func repository(answering body: String, path: String = #function) -> RemoteLocationsRepository {
-        let url = URL(string: "https://locations.test/")!.appending(path: path)
-        StubURLProtocol.stub(url, body: body)
-        return RemoteLocationsRepository(client: HTTPClient(session: StubURLProtocol.session), url: url)
+    private func repository(answering body: String) -> RemoteLocationsRepository {
+        RemoteLocationsRepository(client: StubHTTPClient(json: body))
     }
 
     @Test func readsTheFeedFormatIncludingLocationsWithoutName() async throws {

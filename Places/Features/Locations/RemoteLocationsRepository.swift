@@ -10,10 +10,10 @@ import Foundation
 struct RemoteLocationsRepository: LocationsRepository {
     static let feedURL = URL(string: "https://raw.githubusercontent.com/abnamrocoesd/assignment-ios/main/locations.json")!
 
-    private let client: HTTPClient
+    private let client: any HTTPClient
     private let url: URL
 
-    init(client: HTTPClient = HTTPClient(), url: URL = feedURL) {
+    init(client: any HTTPClient = URLSessionHTTPClient(), url: URL = feedURL) {
         self.client = client
         self.url = url
     }

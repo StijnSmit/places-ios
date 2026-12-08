@@ -1,5 +1,5 @@
 //
-//  WikipediaDeepLinkTests.swift
+//  WikipediaDestinationTests.swift
 //  PlacesTests
 //
 //  Created by Stijn Smit on 07/12/2026.

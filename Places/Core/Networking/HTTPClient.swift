@@ -7,22 +7,15 @@
 
 import Foundation
 
-/// Fetches JSON over HTTP and decodes it. Works for any endpoint and any `Decodable` type.
-struct HTTPClient: Sendable {
-    private let session: URLSession
+/// Downloads data over HTTP. Features depend on this protocol, so tests can answer without a network.
+protocol HTTPClient: Sendable {
+    /// The body of a successful (2xx) response. Throws `HTTPError` for anything else.
+    func data(from url: URL) async throws -> Data
+}
 
-    init(session: URLSession = .shared) {
-        self.session = session
-    }
-
+extension HTTPClient {
+    /// Downloads JSON and decodes it into any `Decodable` type.
     func get<Response: Decodable>(_ type: Response.Type = Response.self, from url: URL) async throws -> Response {
-        let (data, response) = try await session.data(from: url)
-        guard let status = (response as? HTTPURLResponse)?.statusCode else {
-            throw HTTPError.notHTTP
-        }
-        guard (200..<300).contains(status) else {
-            throw HTTPError.unexpectedStatus(status)
-        }
-        return try JSONDecoder().decode(Response.self, from: data)
+        try JSONDecoder().decode(Response.self, from: await data(from: url))
     }
 }
