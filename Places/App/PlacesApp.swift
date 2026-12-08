@@ -14,10 +14,19 @@ struct PlacesApp: App {
         WindowGroup {
             LocationsView(
                 model: LocationsModel(
-                    repository: RemoteLocationsRepository(),
+                    repository: repository,
                     urlOpener: SystemURLOpener()
                 )
             )
         }
+    }
+
+    private var repository: any LocationsRepository {
+        #if DEBUG
+        if let repository = UITestLocationsRepository(environment: ProcessInfo.processInfo.environment) {
+            return repository
+        }
+        #endif
+        return RemoteLocationsRepository()
     }
 }
