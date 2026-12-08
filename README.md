@@ -79,6 +79,7 @@ The code is split into three areas. Dependencies point one way: features use `Co
 Places/
   App/
     PlacesApp.swift                    Composition root
+    UITestLocationsRepository.swift    Fixed data for UI tests; debug builds only
   Core/                                Reusable, knows nothing about locations
     Networking/HTTPClient.swift        Protocol: download data, decode any Decodable
     Networking/URLSessionHTTPClient.swift
@@ -105,6 +106,7 @@ Places/
   Localizable.xcstrings                English and Dutch
 PlacesTests/
   Support/                             Stubs, a spy and fixtures
+PlacesUITests/                         Click-through tests, including the jump into Wikipedia
 ```
 
 ### Extending it
@@ -129,6 +131,8 @@ PlacesTests/
 
 ## Tests
 
+### Unit tests
+
 Written with Swift Testing. Each suite covers one unit through its public behavior:
 
 | Suite | What it protects |
@@ -138,12 +142,24 @@ Written with Swift Testing. Each suite covers one unit through its public behavi
 | `RemoteLocationsRepositoryTests` | The feed format (including the entry without a name), dropping invalid entries, and the feed URL. |
 | `LocationTests` | Coordinate bounds, parsing of typed input (including decimal commas and non-numbers), and where a location opens in Wikipedia. |
 | `WikipediaDestinationTests` | The link format, which is the contract with the Wikipedia app. |
+| `UITestLocationsRepositoryTests` | The fixed data and the failure the UI tests rely on. |
 | `LocationsModelTests` | Load, failure, retry, refresh (success and failure), and opening an item with Wikipedia installed and not installed. |
+
+### UI tests
+
+Written with XCUITest. They click through the real app. The app is launched with fixed locations instead of the network feed (`UITestLocationsRepository`, chosen through a launch environment variable and compiled into debug builds only), so the tests do not depend on the feed being online.
+
+| Suite | What it protects |
+| --- | --- |
+| `LocationsUITests` | The list shows the locations; a failed load offers a retry. |
+| `CustomLocationUITests` | Open stays disabled until the coordinates are valid; Cancel closes the form. |
+| `WikipediaDeepLinkUITests` | Tapping a location, and opening a custom one, brings Wikipedia to the foreground on its Places tab. Covered both when Wikipedia is not running and when it is already open on another tab. |
+
+`WikipediaDeepLinkUITests` needs the modified Wikipedia app installed on the same simulator; without it those tests are skipped, not failed. They check that Wikipedia lands on the Places tab. That the map shows the right coordinates is covered by the unit tests on both sides of the link (`WikipediaDestinationTests` here, `NSUserActivity+WMFExtensionsTest.m` in Wikipedia).
 
 The Wikipedia change has its own tests in `NSUserActivity+WMFExtensionsTest.m`, covering valid, missing and invalid coordinates.
 
 ## Not included
 
 - Looking up a custom location by name or address; the form takes coordinates.
-- UI tests. The flow from Places into Wikipedia was checked by hand on the simulator, because an automated test would need the modified Wikipedia app installed.
 - An app icon.
