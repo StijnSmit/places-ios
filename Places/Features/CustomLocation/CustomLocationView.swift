@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+/// A form for coordinates the user types in. Reports the resulting location through `onOpen`.
 struct CustomLocationView: View {
     let onOpen: (Location) -> Void
 
@@ -19,6 +20,7 @@ struct CustomLocationView: View {
         Location(latitudeText: latitude, longitudeText: longitude)
     }
 
+    /// Only complain once both fields have input, not while the user is still typing the first.
     private var showsValidationMessage: Bool {
         location == nil && !latitude.isEmpty && !longitude.isEmpty
     }
@@ -27,20 +29,15 @@ struct CustomLocationView: View {
         NavigationStack {
             Form {
                 Section {
-                    // decimalPad has no minus sign, which western and southern coordinates need.
-                    TextField("Latitude", text: $latitude, prompt: Text("Latitude, -90 to 90"))
-                        .accessibilityLabel("Latitude") // with a prompt, the title alone is not exposed
+                    CoordinateField(title: "Latitude", range: Location.latitudeRange, text: $latitude)
                         .focused($isLatitudeFocused)
-                    TextField("Longitude", text: $longitude, prompt: Text("Longitude, -180 to 180"))
-                        .accessibilityLabel("Longitude")
+                    CoordinateField(title: "Longitude", range: Location.longitudeRange, text: $longitude)
                 } footer: {
                     if showsValidationMessage {
-                        Text("Enter a latitude between -90 and 90 and a longitude between -180 and 180.")
+                        Label("These are not valid coordinates.", systemImage: "exclamationmark.triangle")
                             .foregroundStyle(.red)
                     }
                 }
-                .keyboardType(.numbersAndPunctuation)
-                .autocorrectionDisabled()
             }
             .navigationTitle("Custom Location")
             .navigationBarTitleDisplayMode(.inline)

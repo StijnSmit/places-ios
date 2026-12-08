@@ -7,7 +7,11 @@
 
 import Foundation
 
+/// A point on Earth, from the locations feed or entered by the user.
 struct Location: Decodable, Hashable, Sendable {
+    static let latitudeRange = -90.0...90.0
+    static let longitudeRange = -180.0...180.0
+
     let name: String?
     let latitude: Double
     let longitude: Double
@@ -19,7 +23,7 @@ struct Location: Decodable, Hashable, Sendable {
     }
 
     var isValid: Bool {
-        (-90...90).contains(latitude) && (-180...180).contains(longitude)
+        Self.latitudeRange.contains(latitude) && Self.longitudeRange.contains(longitude)
     }
 }
 
@@ -35,9 +39,7 @@ extension Location {
     }
 
     private static func coordinate(from text: String) -> Double? {
-        let normalized = text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
-        // Double("nan") and Double("inf") succeed, and are not coordinates.
-        guard let value = Double(normalized), value.isFinite else { return nil }
-        return value
+        // Double("nan") and Double("inf") succeed; the range check in `isValid` rejects them.
+        Double(text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: "."))
     }
 }

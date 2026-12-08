@@ -11,22 +11,88 @@ import Testing
 
 @MainActor
 struct LocationsViewModelTests {
-    private let amsterdam = Location(name: "Amsterdam", latitude: 52.3547498, longitude: 4.8339215)
+    private let repository = StubLocationsRepository(.success([.amsterdam]))
+    private let failure = Result<[Location], any Error>.failure(URLError(.notConnectedToInternet))
 
-    @Test func startsLoading() {
-        let viewModel = LocationsViewModel { [] }
-        #expect(viewModel.state == .loading)
+    private func makeViewModel(urlOpener: SpyURLOpener = SpyURLOpener()) -> LocationsViewModel {
+        LocationsViewModel(repository: repository, urlOpener: urlOpener)
     }
 
-    @Test func loadShowsFetchedLocations() async {
-        let viewModel = LocationsViewModel { [amsterdam] }
-        await viewModel.load()
-        #expect(viewModel.state == .loaded([amsterdam]))
+    // MARK: Loading
+
+    @Test func showsLoadingUntilTheFirstLoad() {
+        #expect(makeViewModel().state == .loading)
     }
 
-    @Test func loadFailureShowsFailedState() async {
-        let viewModel = LocationsViewModel { throw URLError(.notConnectedToInternet) }
+    @Test func loadShowsTheLocations() async {
+        let viewModel = makeViewModel()
+
         await viewModel.load()
+
+        #expect(viewModel.state == .loaded([.amsterdam]))
+    }
+
+    @Test func failedLoadShowsTheFailedStateWithoutAnAlert() async {
+        repository.result = failure
+        let viewModel = makeViewModel()
+
+        await viewModel.load()
+
         #expect(viewModel.state == .failed)
+        #expect(viewModel.error == nil)
+    }
+
+    @Test func retryAfterAFailedLoadShowsTheLocations() async {
+        repository.result = failure
+        let viewModel = makeViewModel()
+        await viewModel.load()
+
+        repository.result = .success([.amsterdam])
+        await viewModel.load()
+
+        #expect(viewModel.state == .loaded([.amsterdam]))
+    }
+
+    // MARK: Refreshing
+
+    @Test func refreshReplacesTheLocations() async {
+        let viewModel = makeViewModel()
+        await viewModel.load()
+
+        repository.result = .success([.mumbai])
+        await viewModel.refresh()
+
+        #expect(viewModel.state == .loaded([.mumbai]))
+    }
+
+    @Test func failedRefreshKeepsTheLocationsAndAlerts() async {
+        let viewModel = makeViewModel()
+        await viewModel.load()
+
+        repository.result = failure
+        await viewModel.refresh()
+
+        #expect(viewModel.state == .loaded([.amsterdam]))
+        #expect(viewModel.error == .refreshFailed)
+    }
+
+    // MARK: Opening
+
+    @Test func openHandsTheWikipediaLinkForTheLocationToTheSystem() async {
+        let urlOpener = SpyURLOpener()
+        let viewModel = makeViewModel(urlOpener: urlOpener)
+
+        await viewModel.open(.mumbai)
+
+        #expect(urlOpener.openedURLs == [WikipediaDeepLink.places(at: .mumbai)])
+        #expect(viewModel.error == nil)
+    }
+
+    @Test func openAlertsWhenWikipediaIsNotInstalled() async {
+        let viewModel = makeViewModel(urlOpener: SpyURLOpener(canOpen: false))
+
+        await viewModel.open(.mumbai)
+
+        #expect(viewModel.error == .wikipediaUnavailable)
     }
 }

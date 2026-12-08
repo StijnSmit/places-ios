@@ -7,8 +7,9 @@
 
 import Foundation
 
+/// Links into the modified Wikipedia app.
 enum WikipediaDeepLink {
-    /// `wikipedia://places?lat=..&lon=..`, handled by the modified Wikipedia app.
+    /// `wikipedia://places?lat=..&lon=..`: the Places tab, centred on the location.
     static func places(at location: Location) -> URL {
         var components = URLComponents()
         components.scheme = "wikipedia"

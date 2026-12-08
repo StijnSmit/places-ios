@@ -10,8 +10,6 @@ import SwiftUI
 struct LocationsView: View {
     @State private var viewModel: LocationsViewModel
     @State private var isEnteringCustomLocation = false
-    @State private var isShowingOpenFailure = false
-    @Environment(\.openURL) private var openURL
 
     init(viewModel: LocationsViewModel) {
         _viewModel = State(initialValue: viewModel)
@@ -34,10 +32,10 @@ struct LocationsView: View {
         .sheet(isPresented: $isEnteringCustomLocation) {
             CustomLocationView(onOpen: open)
         }
-        .alert("Wikipedia Could Not Be Opened", isPresented: $isShowingOpenFailure) {
+        .alert(isPresented: isShowingError, error: viewModel.error) { _ in
             Button("OK", role: .cancel) {}
-        } message: {
-            Text("Install the modified Wikipedia app and try again.")
+        } message: { error in
+            Text(error.recoverySuggestion ?? "")
         }
     }
 
@@ -53,12 +51,13 @@ struct LocationsView: View {
                 Text("Check your connection and try again.")
             } actions: {
                 Button("Try Again") {
-                    Task { await viewModel.retry() }
+                    Task { await viewModel.load() }
                 }
             }
         case .loaded(let locations) where locations.isEmpty:
             ContentUnavailableView("No Locations", systemImage: "mappin.slash")
         case .loaded(let locations):
+            // shortcut: rows are identified by value because the feed has no ids; switch to ids if it gets them.
             List(locations, id: \.self) { location in
                 Button {
                     open(location)
@@ -69,14 +68,21 @@ struct LocationsView: View {
                 .accessibilityHint("Opens this location in Wikipedia")
             }
             .refreshable {
-                await viewModel.load()
+                await viewModel.refresh()
             }
         }
     }
 
-    private func open(_ location: Location) {
-        openURL(WikipediaDeepLink.places(at: location)) { accepted in
-            isShowingOpenFailure = !accepted
+    /// The alert is shown for as long as the view model has an error; dismissing it clears the error.
+    private var isShowingError: Binding<Bool> {
+        Binding {
+            viewModel.error != nil
+        } set: { isShowing in
+            if !isShowing { viewModel.error = nil }
         }
+    }
+
+    private func open(_ location: Location) {
+        Task { await viewModel.open(location) }
     }
 }
