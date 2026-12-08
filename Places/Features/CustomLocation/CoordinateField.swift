@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// A labelled text field for one coordinate, showing its valid range as placeholder.
+/// A labeled text field for one coordinate, showing its valid range as placeholder.
 struct CoordinateField: View {
     let title: LocalizedStringResource
     let range: ClosedRange<Double>

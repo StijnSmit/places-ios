@@ -5,7 +5,7 @@ A SwiftUI app that lists locations and opens them in the Places tab of a modifie
 ## What it does
 
 - Fetches locations from <https://raw.githubusercontent.com/abnamrocoesd/assignment-ios/main/locations.json> and shows them in a list.
-- Tapping a location opens the Wikipedia app on its Places tab, centred on that location.
+- Tapping a location opens the Wikipedia app on its Places tab, centered on that location.
 - The toolbar button opens a form where you enter your own latitude and longitude and open those in Wikipedia.
 
 ## Running it
@@ -39,7 +39,7 @@ wikipedia://places?lat=52.3547498&lon=4.8339215
 | `PlacesViewController.swift` | `showLocation(_:)` moves the map there, searches that area, and stops the map from jumping to the current location afterwards. |
 | `NSUserActivity+WMFExtensionsTest.m` | Tests for valid, missing and invalid coordinates. |
 
-Invalid or missing coordinates fall back to the existing behaviour (Places at the current location), so existing links keep working. You can try the link without the Places app:
+Invalid or missing coordinates fall back to the existing behavior (Places at the current location), so existing links keep working. You can try the link without the Places app:
 
 ```sh
 xcrun simctl openurl booted "wikipedia://places?lat=52.3547498&lon=4.8339215"
@@ -47,7 +47,7 @@ xcrun simctl openurl booted "wikipedia://places?lat=52.3547498&lon=4.8339215"
 
 ## Architecture
 
-The app is split into three layers. Dependencies point one way: features use core, core knows nothing about features.
+The app follows the data flow Apple describes for SwiftUI and uses in its own sample apps: views are plain structs that render state, and an `@Observable` model object, owned by the view with `@State`, holds that state and the actions on it. Everything the model needs from the outside world is a protocol, passed in through its initializer.
 
 ```
             PlacesApp  (composition root: picks the concrete dependencies)
@@ -56,71 +56,89 @@ The app is split into three layers. Dependencies point one way: features use cor
          LocationsView ──► CustomLocationView
                 │
                 ▼
-        LocationsViewModel
+          LocationsModel
           │              │
           ▼              ▼
- LocationsRepository   URLOpener            ← protocols
+ LocationsRepository   URLOpener              ← protocols
           │              │
           ▼              ▼
- RemoteLocationsRepository   SystemURLOpener ← implementations
+ RemoteLocationsRepository   SystemURLOpener  ← structs
           │
           ▼
-      HTTPClient
+      HTTPClient                              ← protocol
+          │
+          ▼
+  URLSessionHTTPClient                        ← struct
 ```
+
+Every dependency is a `Sendable` protocol implemented by a struct, so it is safe to use from any task, and a test can replace it with a stub.
+
+The code is split into three areas. Dependencies point one way: features use `Core` and `Wikipedia`; neither of those knows about any feature.
 
 ```
 Places/
   App/
-    PlacesApp.swift                  Composition root
-  Core/                              Reusable, knows nothing about locations
-    Networking/HTTPClient.swift      Generic "GET and decode" for any Decodable
+    PlacesApp.swift                    Composition root
+  Core/                                Reusable, knows nothing about locations
+    Networking/HTTPClient.swift        Protocol: download data, decode any Decodable
+    Networking/URLSessionHTTPClient.swift
     Networking/HTTPError.swift
-    State/LoadState.swift            Generic loading / loaded / failed state
-    URLOpening/URLOpener.swift       Protocol for handing a URL to the system
+    State/LoadState.swift              Generic loading / loaded / failed state
+    URLOpening/URLOpener.swift         Protocol: hand a URL to the system
     URLOpening/SystemURLOpener.swift
+  Wikipedia/                           Everything about linking into Wikipedia
+    WikipediaDestination.swift         The places in Wikipedia a link can open, and their URLs
+    WikipediaOpenable.swift            Protocol: something that can be opened in Wikipedia
   Features/
     Locations/
-      Location.swift                 Model, validation, parsing of typed coordinates
-      LocationsRepository.swift      Protocol the view model depends on
+      Location.swift                   Model, validation, parsing of typed coordinates
+      Location+WikipediaOpenable.swift Where a location opens in Wikipedia
+      LocationsRepository.swift        Protocol: where locations come from
       RemoteLocationsRepository.swift
-      LocationsViewModel.swift       Load, refresh and open; owns the screen state
-      LocationsError.swift           Problems shown to the user
+      LocationsModel.swift             Load, refresh and open; owns the screen state
+      LocationsError.swift             Problems shown to the user
       LocationsView.swift
       LocationRow.swift
     CustomLocation/
-      CustomLocationView.swift       Form for typed coordinates
-      CoordinateField.swift          One labelled coordinate field, used twice
-  Wikipedia/
-    WikipediaDeepLink.swift          Builds the wikipedia://places URL
-  Localizable.xcstrings              English and Dutch
+      CustomLocationView.swift         Form for typed coordinates
+      CoordinateField.swift            One labeled coordinate field, used twice
+  Localizable.xcstrings                English and Dutch
 PlacesTests/
-  Support/                           Network stub, repository stub, URL opener spy, fixtures
+  Support/                             Stubs, a spy and fixtures
 ```
 
-Adding a feature means adding a folder under `Features/` that reuses `Core/`. Swapping the data source (a cache, another backend) means writing another `LocationsRepository`; nothing else changes.
+### Extending it
+
+| To | Do this |
+| --- | --- |
+| Open something else in Wikipedia, such as an article | Add a case and its URL to `WikipediaDestination`. |
+| Make another model openable in Wikipedia | Conform it to `WikipediaOpenable`. `LocationsModel.open` already accepts any such item. |
+| Get locations from somewhere else, such as a cache | Write another `LocationsRepository` and pass it in `PlacesApp`. |
+| Call another endpoint | Use `HTTPClient.get` with your own `Decodable` type. |
+| Add a screen | Add a folder under `Features/` with its view and model; reuse `LoadState` and the `Core` protocols. |
 
 ## Choices
 
-- **Dependency injection through protocols.** The view model receives a `LocationsRepository` and a `URLOpener`. The app passes the real ones in one place, `PlacesApp`; tests pass a stub and a spy.
-- **Swift Concurrency.** Networking is `async`/`await`, the view model is `@MainActor` and `@Observable`, and the project uses the Swift 6 language mode, so data races are compile errors. Loading runs in `.task`, which cancels it when the view goes away; a cancelled load is not reported as a failure.
+- **Swift Concurrency.** Networking is `async`/`await`, the model is `@MainActor`, and the project uses the Swift 6 language mode, so data races are compile errors. Loading runs in `.task`, which cancels it when the view goes away; a canceled load is not reported as a failure.
 - **Failures keep what the user has.** A failed first load shows a full-screen message with a retry button. A failed pull-to-refresh keeps the list on screen and shows an alert.
 - **Validation on both sides.** Places drops out-of-range entries from the feed and refuses them in the form. Wikipedia validates what it receives, because any app can call the link.
-- **Accessibility.** Each row is read by VoiceOver as one element ("Amsterdam, latitude 52.35475, longitude 4.83392") with a hint for what tapping does. The coordinate fields carry their name as label. Text uses system text styles, so it follows Dynamic Type. Loading, error and empty states are text and icons, not colour alone. Wikipedia itself shows Places as a list instead of a map when VoiceOver is on, and the location link works with that.
-- **Localisation.** All text is in a String Catalog, in English and Dutch. Coordinates are shown in the user's number format; the form accepts both a decimal point and a decimal comma.
+- **Accessibility.** Each row is read by VoiceOver as one element ("Amsterdam, latitude 52.35475, longitude 4.83392") with a hint for what tapping does. The coordinate fields carry their name as label. Text uses system text styles, so it follows Dynamic Type. Loading, error and empty states are text and icons, not color alone. Wikipedia itself shows Places as a list instead of a map when VoiceOver is on, and the location link works with that.
+- **Localization.** All text is in a String Catalog, in English and Dutch. Coordinates are shown in the user's number format; the form accepts both a decimal point and a decimal comma.
 - **Locations without a name.** The feed has one; it is shown as "Unnamed Location" with its coordinates.
 - **Wikipedia not installed.** Opening the link fails, and the app shows an alert saying so.
 
 ## Tests
 
-36 test cases, written with Swift Testing. Each suite covers one unit through its public behaviour:
+Written with Swift Testing. Each suite covers one unit through its public behavior:
 
 | Suite | What it protects |
 | --- | --- |
-| `HTTPClientTests` | Decoding a successful response; failing on bad status codes, mismatching bodies and transport errors. Runs against a stubbed `URLProtocol`, so the real `URLSession` code path is exercised without the network. |
+| `URLSessionHTTPClientTests` | Returning the body of a successful response; failing on bad status codes and transport errors. Runs against a stubbed `URLProtocol`, so the real `URLSession` code path is exercised without the network. |
+| `HTTPClientTests` | Decoding a body into a type, and failing when it does not match. |
 | `RemoteLocationsRepositoryTests` | The feed format (including the entry without a name), dropping invalid entries, and the feed URL. |
-| `LocationTests` | Coordinate bounds and parsing of typed input, including decimal commas and non-numbers. |
-| `WikipediaDeepLinkTests` | The link format, which is the contract with the Wikipedia app. |
-| `LocationsViewModelTests` | Load, failure, retry, refresh (success and failure), and opening a location with Wikipedia installed and not installed. |
+| `LocationTests` | Coordinate bounds, parsing of typed input (including decimal commas and non-numbers), and where a location opens in Wikipedia. |
+| `WikipediaDestinationTests` | The link format, which is the contract with the Wikipedia app. |
+| `LocationsModelTests` | Load, failure, retry, refresh (success and failure), and opening an item with Wikipedia installed and not installed. |
 
 The Wikipedia change has its own tests in `NSUserActivity+WMFExtensionsTest.m`, covering valid, missing and invalid coordinates.
 
