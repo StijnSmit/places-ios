@@ -2,6 +2,12 @@
 
 A SwiftUI app that lists locations and opens them in the Places tab of a modified Wikipedia iOS app.
 
+<p>
+  <img src="docs/screenshots/list-light.png" width="240" alt="The list of locations in light mode">
+  <img src="docs/screenshots/list-dark.png" width="240" alt="The list of locations in dark mode">
+  <img src="docs/screenshots/form.png" width="240" alt="The custom location form with coordinates entered">
+</p>
+
 ## What it does
 
 - Fetches locations from <https://raw.githubusercontent.com/abnamrocoesd/assignment-ios/main/locations.json> and shows them in a list.
