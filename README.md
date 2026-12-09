@@ -6,7 +6,7 @@ A SwiftUI app that lists locations and opens them in the Places tab of a modifie
 
 - Fetches locations from <https://raw.githubusercontent.com/abnamrocoesd/assignment-ios/main/locations.json> and shows them in a list.
 - Tapping a location opens the Wikipedia app on its Places tab, centered on that location.
-- The toolbar button opens a form where you enter your own latitude and longitude and open those in Wikipedia.
+- The Custom Location button opens a form where you enter your own latitude and longitude and open those in Wikipedia.
 
 ## Running it
 
@@ -79,7 +79,7 @@ The code is split into three areas. Dependencies point one way: features use `Co
 Places/
   App/
     PlacesApp.swift                    Composition root
-    UITestLocationsRepository.swift    Fixed data for UI tests; debug builds only
+    FixtureLocationsRepository.swift   Fixed data for UI tests and previews; debug builds only
   Core/                                Reusable, knows nothing about locations
     Networking/HTTPClient.swift        Protocol: download data, decode any Decodable
     Networking/URLSessionHTTPClient.swift
@@ -135,9 +135,10 @@ Motion is small and has a job: rows fade and rise in one after another when the 
 - **Swift Concurrency.** Networking is `async`/`await`, the model is `@MainActor`, and the project uses the Swift 6 language mode, so data races are compile errors. Loading runs in `.task`, which cancels it when the view goes away; a canceled load is not reported as a failure.
 - **Failures keep what the user has.** A failed first load shows a full-screen message with a retry button. A failed pull-to-refresh keeps the list on screen and shows an alert.
 - **Validation on both sides.** Places drops out-of-range entries from the feed and refuses them in the form. Wikipedia validates what it receives, because any app can call the link.
-- **Accessibility.** Each row is read by VoiceOver as one element ("Amsterdam, latitude 52.35475, longitude 4.83392") with a hint for what tapping does. The coordinate fields carry their name as label. Text uses system text styles, so it follows Dynamic Type. Loading, error and empty states are text and icons, not color alone. Wikipedia itself shows Places as a list instead of a map when VoiceOver is on, and the location link works with that.
+- **Accessibility.** Each row is read by VoiceOver as one element ("Amsterdam, latitude 52.35475, longitude 4.83392") with a hint for what tapping does. The coordinate fields carry their name as label. Text uses system text styles, so it follows Dynamic Type. Loading, error and empty states are text and icons, not color alone. Secondary text uses a theme color with enough contrast on both backgrounds, and a UI test runs Apple's accessibility audit on every screen. Wikipedia itself shows Places as a list instead of a map when VoiceOver is on, and the location link works with that.
 - **Localization.** All text is in a String Catalog, in English and Dutch. Coordinates are shown in the user's number format; the form accepts both a decimal point and a decimal comma.
 - **Locations without a name.** The feed has one; it is shown as "Unnamed Location" with its coordinates.
+- **Previews.** The list, the failed load and the form have SwiftUI previews. They run on the same fixed data as the UI tests, which is the dependency injection paying off.
 - **Wikipedia not installed.** Opening the link fails, and the app shows an alert saying so.
 
 ## Tests
@@ -153,17 +154,18 @@ Written with Swift Testing. Each suite covers one unit through its public behavi
 | `RemoteLocationsRepositoryTests` | The feed format (including the entry without a name), dropping invalid entries, and the feed URL. |
 | `LocationTests` | Coordinate bounds, parsing of typed input (including decimal commas and non-numbers), and where a location opens in Wikipedia. |
 | `WikipediaDestinationTests` | The link format, which is the contract with the Wikipedia app. |
-| `UITestLocationsRepositoryTests` | The fixed data and the failure the UI tests rely on. |
+| `FixtureLocationsRepositoryTests` | The fixed data and the failure the UI tests and previews rely on. |
 | `LocationsModelTests` | Load, failure, retry, refresh (success and failure), and opening an item with Wikipedia installed and not installed. |
 
 ### UI tests
 
-Written with XCUITest. They click through the real app. The app is launched with fixed locations instead of the network feed (`UITestLocationsRepository`, chosen through a launch environment variable and compiled into debug builds only), so the tests do not depend on the feed being online.
+Written with XCUITest. They click through the real app. The app is launched with fixed locations instead of the network feed (`FixtureLocationsRepository`, chosen through a launch environment variable and compiled into debug builds only), so the tests do not depend on the feed being online.
 
 | Suite | What it protects |
 | --- | --- |
 | `LocationsUITests` | The list shows the locations; a failed load offers a retry. |
 | `CustomLocationUITests` | Open stays disabled until the coordinates are valid; Cancel closes the form. |
+| `AccessibilityUITests` | Every screen (list, failed load, form) passes Apple's accessibility audit: contrast, hit regions, traits and element descriptions. |
 | `WikipediaDeepLinkUITests` | Tapping a location, and opening a custom one, brings Wikipedia to the foreground on its Places tab. Covered both when Wikipedia is not running and when it is already open on another tab. |
 
 `WikipediaDeepLinkUITests` needs the modified Wikipedia app installed on the same simulator; without it those tests are skipped, not failed. They check that Wikipedia lands on the Places tab. That the map shows the right coordinates is covered by the unit tests on both sides of the link (`WikipediaDestinationTests` here, `NSUserActivity+WMFExtensionsTest.m` in Wikipedia).
