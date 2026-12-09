@@ -32,8 +32,8 @@ struct PlacesApp: App {
 
     private var urlOpener: any URLOpener {
         #if DEBUG
-        if ProcessInfo.processInfo.environment["UI_TEST_WIKIPEDIA"] == "unavailable" {
-            return UnavailableURLOpener()
+        if let urlOpener = UnavailableURLOpener(environment: ProcessInfo.processInfo.environment) {
+            return urlOpener
         }
         #endif
         return SystemURLOpener()
