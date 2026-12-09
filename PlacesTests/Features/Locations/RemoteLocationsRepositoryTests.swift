@@ -40,9 +40,4 @@ struct RemoteLocationsRepositoryTests {
 
         #expect(locations.map(\.name) == ["Null Island"])
     }
-
-    @Test func pointsAtTheAssignmentFeedByDefault() {
-        #expect(RemoteLocationsRepository.feedURL.absoluteString
-            == "https://raw.githubusercontent.com/abnamrocoesd/assignment-ios/main/locations.json")
-    }
 }

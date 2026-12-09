@@ -80,6 +80,19 @@ struct LocationsModelTests {
         #expect(model.error == .refreshFailed)
     }
 
+    @Test func canceledRefreshKeepsTheLocationsWithoutAnAlert() async {
+        let model = makeModel()
+        await model.load()
+
+        repository.result = .failure(CancellationError())
+        let refresh = Task { await model.refresh() }
+        refresh.cancel()
+        await refresh.value
+
+        #expect(model.state == .loaded([.amsterdam]))
+        #expect(model.error == nil)
+    }
+
     // MARK: Opening
 
     @Test func openHandsTheItemsWikipediaLinkToTheSystem() async {
