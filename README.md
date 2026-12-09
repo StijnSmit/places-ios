@@ -20,7 +20,7 @@ A SwiftUI app that lists locations and opens them in the Places tab of a modifie
 2. Open `Places.xcodeproj` and run the `Places` scheme on the same simulator or device.
 3. Tap a location.
 
-Requires Xcode 16 or later. The app targets iOS 17 and has no third-party dependencies.
+Places requires Xcode 16 or later, targets iOS 17 and has no third-party dependencies. The Wikipedia app requires Xcode 27.1 or later, because its own code uses APIs from that SDK.
 
 Run the tests with ⌘U, or:
 
