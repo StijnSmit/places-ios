@@ -175,4 +175,3 @@ The Wikipedia change has its own tests in `NSUserActivity+WMFExtensionsTest.m`, 
 ## Not included
 
 - Looking up a custom location by name or address; the form takes coordinates.
-- An app icon.
