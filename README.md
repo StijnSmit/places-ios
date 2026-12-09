@@ -24,7 +24,7 @@ xcodebuild test -project Places.xcodeproj -scheme Places -destination 'platform=
 
 ## The Wikipedia change
 
-The change lives on the `places-deeplink-coordinates` branch of my fork of [wikipedia-ios](https://github.com/wikimedia/wikipedia-ios): **TODO: add fork link**.
+The change lives on the [`places-deeplink-coordinates`](https://github.com/StijnSmit/wikipedia-ios/tree/places-deeplink-coordinates) branch of my fork of [wikipedia-ios](https://github.com/wikimedia/wikipedia-ios). The full diff is in [this pull request](https://github.com/StijnSmit/wikipedia-ios/pull/1).
 
 Wikipedia already handled `wikipedia://places`, which opens the Places tab at the user's current location. The change adds optional coordinates to that existing link:
 
