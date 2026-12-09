@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import os
 
 #if DEBUG
 /// Fixed answers for UI tests and previews, so neither depends on the network; not compiled into release builds.
@@ -14,9 +15,14 @@ struct FixtureLocationsRepository: LocationsRepository {
         case fixture
         case empty
         case failure
+        /// Fails the first load only, so a retry can be seen to work.
+        case failureThenFixture
+        /// Fails every load after the first, so a refresh can be seen to fail.
+        case fixtureThenFailure
     }
 
     private let scenario: Scenario
+    private let calls = OSAllocatedUnfairLock(initialState: 0)
 
     init(_ scenario: Scenario) {
         self.scenario = scenario
@@ -31,18 +37,23 @@ struct FixtureLocationsRepository: LocationsRepository {
     }
 
     func locations() async throws -> [Location] {
-        switch scenario {
-        case .fixture:
-            [
-                Location(name: "Amsterdam", latitude: 52.3547498, longitude: 4.8339215),
-                Location(name: "Mumbai", latitude: 19.0823998, longitude: 72.8111468),
-                Location(name: nil, latitude: 40.4380638, longitude: -3.7495758)
-            ]
-        case .empty:
-            []
-        case .failure:
-            throw URLError(.notConnectedToInternet)
+        let isFirstCall = calls.withLock { calls in
+            calls += 1
+            return calls == 1
         }
+        let fails = switch scenario {
+        case .fixture, .empty: false
+        case .failure: true
+        case .failureThenFixture: isFirstCall
+        case .fixtureThenFailure: !isFirstCall
+        }
+        guard !fails else { throw URLError(.notConnectedToInternet) }
+        guard scenario != .empty else { return [] }
+        return [
+            Location(name: "Amsterdam", latitude: 52.3547498, longitude: 4.8339215),
+            Location(name: "Mumbai", latitude: 19.0823998, longitude: 72.8111468),
+            Location(name: nil, latitude: 40.4380638, longitude: -3.7495758)
+        ]
     }
 }
 #endif

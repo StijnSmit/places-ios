@@ -18,9 +18,11 @@ class PlacesUITestCase: XCTestCase {
     }
 
     /// Launches Places with the given `UI_TEST_LOCATIONS` scenario, in English so labels and decimal separators are fixed.
-    func launchPlaces(locations scenario: String = "fixture") {
+    /// Pass `wikipediaInstalled: false` to have every attempt to open Wikipedia fail.
+    func launchPlaces(locations scenario: String = "fixture", wikipediaInstalled: Bool = true) {
         places.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         places.launchEnvironment["UI_TEST_LOCATIONS"] = scenario
+        places.launchEnvironment["UI_TEST_WIKIPEDIA"] = wikipediaInstalled ? nil : "unavailable"
         places.launch()
     }
 
@@ -31,6 +33,15 @@ class PlacesUITestCase: XCTestCase {
     func openCustomLocationForm() {
         places.buttons["Custom Location"].tap()
         XCTAssertTrue(places.textFields["Latitude"].waitForExistence(timeout: 5))
+    }
+
+    /// Asserts the alert with this title and advice is shown, then dismisses it.
+    func dismissAlert(_ title: String, advice: String) {
+        let alert = places.alerts[title]
+        XCTAssertTrue(alert.waitForExistence(timeout: 5))
+        XCTAssertTrue(alert.staticTexts[advice].exists)
+        alert.buttons["OK"].tap()
+        XCTAssertTrue(alert.waitForNonExistence(timeout: 5))
     }
 
     func enterCoordinates(latitude: String, longitude: String) {

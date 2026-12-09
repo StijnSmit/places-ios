@@ -24,6 +24,17 @@ final class CustomLocationUITests: PlacesUITestCase {
         XCTAssertTrue(open.isEnabled)
     }
 
+    func testAlertsOnTheListWhenWikipediaCannotBeOpened() {
+        launchPlaces(wikipediaInstalled: false)
+        openCustomLocationForm()
+        enterCoordinates(latitude: "52.35", longitude: "4.83")
+
+        places.buttons["Open in Wikipedia"].tap()
+
+        dismissAlert("Wikipedia Could Not Be Opened", advice: "Install the modified Wikipedia app and try again.")
+        XCTAssertTrue(locationRow("Amsterdam").exists)
+    }
+
     func testCancelDismissesTheForm() {
         launchPlaces()
         openCustomLocationForm()

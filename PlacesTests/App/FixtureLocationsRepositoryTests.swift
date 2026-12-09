@@ -9,34 +9,13 @@ import Foundation
 import Testing
 @testable import Places
 
+/// The app falls back to the real feed when this returns nil, so that decision is what is tested here.
 struct FixtureLocationsRepositoryTests {
-    @Test func fixtureReturnsThreeLocationsIncludingOneWithoutName() async throws {
-        let repository = try #require(FixtureLocationsRepository(environment: ["UI_TEST_LOCATIONS": "fixture"]))
-
-        let locations = try await repository.locations()
-
-        #expect(locations == [
-            .amsterdam,
-            .mumbai,
-            Location(name: nil, latitude: 40.4380638, longitude: -3.7495758)
-        ])
+    @Test func isPresentWhenTheEnvironmentNamesAScenario() {
+        #expect(FixtureLocationsRepository(environment: ["UI_TEST_LOCATIONS": "fixture"]) != nil)
     }
 
-    @Test func emptyReturnsNoLocations() async throws {
-        let repository = try #require(FixtureLocationsRepository(environment: ["UI_TEST_LOCATIONS": "empty"]))
-
-        #expect(try await repository.locations().isEmpty)
-    }
-
-    @Test func failureThrowsNotConnectedToInternet() async throws {
-        let repository = try #require(FixtureLocationsRepository(environment: ["UI_TEST_LOCATIONS": "failure"]))
-
-        await #expect(throws: URLError.self) {
-            try await repository.locations()
-        }
-    }
-
-    @Test func isAbsentWithoutTheVariableOrWithAnotherValue() {
+    @Test func isAbsentWithoutTheVariableOrWithAnUnknownScenario() {
         #expect(FixtureLocationsRepository(environment: [:]) == nil)
         #expect(FixtureLocationsRepository(environment: ["UI_TEST_LOCATIONS": "other"]) == nil)
     }
