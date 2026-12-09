@@ -84,3 +84,10 @@ struct CustomLocationView: View {
         .presentationBackground(Color(.base))
     }
 }
+
+#Preview {
+    Color(.base)
+        .sheet(isPresented: .constant(true)) {
+            CustomLocationView { _ in }
+        }
+}

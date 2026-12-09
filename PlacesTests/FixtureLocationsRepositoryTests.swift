@@ -1,5 +1,5 @@
 //
-//  UITestLocationsRepositoryTests.swift
+//  FixtureLocationsRepositoryTests.swift
 //  PlacesTests
 //
 //  Created by Stijn Smit on 09/12/2026.
@@ -9,9 +9,9 @@ import Foundation
 import Testing
 @testable import Places
 
-struct UITestLocationsRepositoryTests {
+struct FixtureLocationsRepositoryTests {
     @Test func fixtureReturnsThreeLocationsIncludingOneWithoutName() async throws {
-        let repository = try #require(UITestLocationsRepository(environment: ["UI_TEST_LOCATIONS": "fixture"]))
+        let repository = try #require(FixtureLocationsRepository(environment: ["UI_TEST_LOCATIONS": "fixture"]))
 
         let locations = try await repository.locations()
 
@@ -23,7 +23,7 @@ struct UITestLocationsRepositoryTests {
     }
 
     @Test func failureThrowsNotConnectedToInternet() async throws {
-        let repository = try #require(UITestLocationsRepository(environment: ["UI_TEST_LOCATIONS": "failure"]))
+        let repository = try #require(FixtureLocationsRepository(environment: ["UI_TEST_LOCATIONS": "failure"]))
 
         await #expect(throws: URLError.self) {
             try await repository.locations()
@@ -31,7 +31,7 @@ struct UITestLocationsRepositoryTests {
     }
 
     @Test func isAbsentWithoutTheVariableOrWithAnotherValue() {
-        #expect(UITestLocationsRepository(environment: [:]) == nil)
-        #expect(UITestLocationsRepository(environment: ["UI_TEST_LOCATIONS": "other"]) == nil)
+        #expect(FixtureLocationsRepository(environment: [:]) == nil)
+        #expect(FixtureLocationsRepository(environment: ["UI_TEST_LOCATIONS": "other"]) == nil)
     }
 }

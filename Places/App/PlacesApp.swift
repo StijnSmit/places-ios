@@ -23,7 +23,7 @@ struct PlacesApp: App {
 
     private var repository: any LocationsRepository {
         #if DEBUG
-        if let repository = UITestLocationsRepository(environment: ProcessInfo.processInfo.environment) {
+        if let repository = FixtureLocationsRepository(environment: ProcessInfo.processInfo.environment) {
             return repository
         }
         #endif

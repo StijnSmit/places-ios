@@ -1,5 +1,5 @@
 //
-//  UITestLocationsRepository.swift
+//  FixtureLocationsRepository.swift
 //  Places
 //
 //  Created by Stijn Smit on 09/12/2026.
@@ -8,15 +8,20 @@
 import Foundation
 
 #if DEBUG
-/// Lets UI tests choose what the locations screen loads; not compiled into release builds.
-struct UITestLocationsRepository: LocationsRepository {
-    private enum Scenario: String {
+/// Fixed answers for UI tests and previews, so neither depends on the network; not compiled into release builds.
+struct FixtureLocationsRepository: LocationsRepository {
+    enum Scenario: String {
         case fixture
         case failure
     }
 
     private let scenario: Scenario
 
+    init(_ scenario: Scenario) {
+        self.scenario = scenario
+    }
+
+    /// The scenario a UI test asked for through `UI_TEST_LOCATIONS`, if any.
     init?(environment: [String: String]) {
         guard let value = environment["UI_TEST_LOCATIONS"], let scenario = Scenario(rawValue: value) else {
             return nil

@@ -99,3 +99,19 @@ struct LocationsView: View {
         Task { await model.open(location) }
     }
 }
+
+#if DEBUG
+#Preview("Loaded") {
+    LocationsView(model: .preview(.fixture))
+}
+
+#Preview("Failed") {
+    LocationsView(model: .preview(.failure))
+}
+
+private extension LocationsModel {
+    static func preview(_ scenario: FixtureLocationsRepository.Scenario) -> LocationsModel {
+        LocationsModel(repository: FixtureLocationsRepository(scenario), urlOpener: SystemURLOpener())
+    }
+}
+#endif
