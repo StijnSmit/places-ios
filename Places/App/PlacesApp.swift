@@ -15,7 +15,7 @@ struct PlacesApp: App {
             LocationsView(
                 model: LocationsModel(
                     repository: repository,
-                    urlOpener: SystemURLOpener()
+                    urlOpener: urlOpener
                 )
             )
         }
@@ -28,5 +28,14 @@ struct PlacesApp: App {
         }
         #endif
         return RemoteLocationsRepository()
+    }
+
+    private var urlOpener: any URLOpener {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["UI_TEST_WIKIPEDIA"] == "unavailable" {
+            return UnavailableURLOpener()
+        }
+        #endif
+        return SystemURLOpener()
     }
 }

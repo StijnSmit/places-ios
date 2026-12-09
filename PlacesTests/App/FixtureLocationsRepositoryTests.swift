@@ -22,6 +22,12 @@ struct FixtureLocationsRepositoryTests {
         ])
     }
 
+    @Test func emptyReturnsNoLocations() async throws {
+        let repository = try #require(FixtureLocationsRepository(environment: ["UI_TEST_LOCATIONS": "empty"]))
+
+        #expect(try await repository.locations().isEmpty)
+    }
+
     @Test func failureThrowsNotConnectedToInternet() async throws {
         let repository = try #require(FixtureLocationsRepository(environment: ["UI_TEST_LOCATIONS": "failure"]))
 

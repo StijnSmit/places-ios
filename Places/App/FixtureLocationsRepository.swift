@@ -12,6 +12,7 @@ import Foundation
 struct FixtureLocationsRepository: LocationsRepository {
     enum Scenario: String {
         case fixture
+        case empty
         case failure
     }
 
@@ -37,6 +38,8 @@ struct FixtureLocationsRepository: LocationsRepository {
                 Location(name: "Mumbai", latitude: 19.0823998, longitude: 72.8111468),
                 Location(name: nil, latitude: 40.4380638, longitude: -3.7495758)
             ]
+        case .empty:
+            []
         case .failure:
             throw URLError(.notConnectedToInternet)
         }

@@ -86,6 +86,7 @@ Places/
   App/
     PlacesApp.swift                    Composition root
     FixtureLocationsRepository.swift   Fixed data for UI tests and previews; debug builds only
+    UnavailableURLOpener.swift         Fails to open anything, for the UI test of the alert; debug builds only
   Core/                                Reusable, knows nothing about locations
     Networking/HTTPClient.swift        Protocol: download data, decode any Decodable
     Networking/URLSessionHTTPClient.swift
@@ -166,15 +167,16 @@ Written with Swift Testing. Each suite covers one unit through its public behavi
 | `LocationTests` | Coordinate bounds, parsing of typed input (including decimal commas and non-numbers), and where a location opens in Wikipedia. |
 | `WikipediaDestinationTests` | The link format, which is the contract with the Wikipedia app. |
 | `FixtureLocationsRepositoryTests` | The fixed data and the failure the UI tests and previews rely on. |
+| `LocationsErrorTests` | The title and advice of each alert. |
 | `LocationsModelTests` | Load, failure, retry, refresh (success and failure), and opening an item with Wikipedia installed and not installed. |
 
 ### UI tests
 
-Written with XCUITest. They click through the real app. The app is launched with fixed locations instead of the network feed (`FixtureLocationsRepository`, chosen through a launch environment variable and compiled into debug builds only), so the tests do not depend on the feed being online.
+Written with XCUITest. They click through the real app. The app is launched with fixed locations instead of the network feed (`FixtureLocationsRepository`, chosen through a launch environment variable and compiled into debug builds only), so the tests do not depend on the feed being online. A second variable, `UI_TEST_WIKIPEDIA=unavailable`, makes opening Wikipedia fail, so the alert can be tested on a simulator that has Wikipedia installed.
 
 | Suite | What it protects |
 | --- | --- |
-| `LocationsUITests` | The list shows the locations; a failed load offers a retry. |
+| `LocationsUITests` | The list shows the locations and survives a pull to refresh; a failed load can be retried; an empty feed says so; an alert appears when Wikipedia cannot be opened. |
 | `CustomLocationUITests` | Open stays disabled until the coordinates are valid; Cancel closes the form. |
 | `AccessibilityUITests` | Every screen (list, failed load, form) passes Apple's accessibility audit: contrast, hit regions, traits and element descriptions. |
 | `WikipediaDeepLinkUITests` | Tapping a location, and opening a custom one, brings Wikipedia to the foreground on its Places tab. Covered both when Wikipedia is not running and when it is already open on another tab. |
