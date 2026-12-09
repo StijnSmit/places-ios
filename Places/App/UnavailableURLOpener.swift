@@ -1,3 +1,10 @@
+//
+//  UnavailableURLOpener.swift
+//  Places
+//
+//  Created by Stijn Smit on 09/12/2026.
+//
+
 import Foundation
 
 #if DEBUG

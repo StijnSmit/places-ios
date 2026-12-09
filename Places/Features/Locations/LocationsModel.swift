@@ -7,7 +7,7 @@
 
 import Observation
 
-/// The state and actions of the locations screen. Owned by the view with @State, as Apple's Observation guidance describes.
+/// The state and actions of the locations screen. Owned by the view with @State.
 @MainActor
 @Observable
 final class LocationsModel {

@@ -13,4 +13,3 @@ enum LoadState<Value> {
 }
 
 extension LoadState: Equatable where Value: Equatable {}
-extension LoadState: Sendable where Value: Sendable {}
