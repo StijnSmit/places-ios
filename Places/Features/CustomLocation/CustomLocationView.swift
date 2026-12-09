@@ -42,7 +42,7 @@ struct CustomLocationView: View {
                     if showsValidationMessage {
                         Label("These are not valid coordinates.", systemImage: "exclamationmark.triangle")
                             .font(.footnote)
-                            .foregroundStyle(.red)
+                            .foregroundStyle(Color(.errorText))
                             .padding(.horizontal, 4)
                             .transition(.move(edge: .top).combined(with: .opacity))
                     }

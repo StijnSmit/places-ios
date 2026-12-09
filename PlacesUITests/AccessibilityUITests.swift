@@ -30,6 +30,15 @@ final class AccessibilityUITests: PlacesUITestCase {
         try audit()
     }
 
+    func testTheValidationMessagePassesTheAccessibilityAudit() throws {
+        launchPlaces()
+        openCustomLocationForm()
+        enterCoordinates(latitude: "91", longitude: "4.83")
+        XCTAssertTrue(places.staticTexts["These are not valid coordinates."].waitForExistence(timeout: 5))
+
+        try audit()
+    }
+
     /// Audits the current screen, leaving out what the audit reports on system components the app does not lay out:
     /// clipping and Dynamic Type in the navigation bar, `ContentUnavailableView` and text fields (the bar uses the
     /// Large Content Viewer instead of scaling), and contrast of the system's glass bar buttons and of disabled controls.
