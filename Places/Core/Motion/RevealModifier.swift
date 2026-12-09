@@ -7,12 +7,13 @@
 
 import SwiftUI
 
-/// Fades a view in and lifts it into place when it first appears, one `index` after the other.
+/// Fades a view in and lifts it into place when `isRevealed` turns true, one `index` after the other.
+/// A view created after that, such as a row scrolled into view, is simply there.
 struct RevealModifier: ViewModifier {
     let index: Int
-    @State private var isRevealed = false
+    let isRevealed: Bool
 
-    /// Rows further down are on screen already or off screen, so the stagger stops growing.
+    /// Rows past the first screen are not visible during the reveal, so the stagger stops growing.
     private var delay: Double {
         Double(min(index, 10)) * 0.04
     }
@@ -22,12 +23,11 @@ struct RevealModifier: ViewModifier {
             .opacity(isRevealed ? 1 : 0)
             .offset(y: isRevealed ? 0 : 12)
             .motion(.easeOut(duration: 0.35).delay(delay), value: isRevealed)
-            .onAppear { isRevealed = true }
     }
 }
 
 extension View {
-    func reveal(index: Int) -> some View {
-        modifier(RevealModifier(index: index))
+    func reveal(index: Int, when isRevealed: Bool) -> some View {
+        modifier(RevealModifier(index: index, isRevealed: isRevealed))
     }
 }

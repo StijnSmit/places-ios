@@ -7,11 +7,14 @@
 
 import SwiftUI
 
+/// The locations screen: its header, the list in each load state, and the way into the custom location form.
 struct LocationsView: View {
     @State private var model: LocationsModel
     @State private var isEnteringCustomLocation = false
-    /// Counts opened locations; each change plays the selection haptic.
+    /// Counts taps on a location; each one plays the selection haptic.
     @State private var openCount = 0
+    /// Turns true once the list is on screen, which reveals the rows present at that moment.
+    @State private var isListRevealed = false
 
     init(model: LocationsModel) {
         _model = State(initialValue: model)
@@ -44,6 +47,7 @@ struct LocationsView: View {
             Text(error.recoverySuggestion ?? "")
         }
         .sensoryFeedback(.selection, trigger: openCount)
+        .sensoryFeedback(.error, trigger: model.error) { _, error in error != nil }
     }
 
     @ViewBuilder
@@ -69,18 +73,20 @@ struct LocationsView: View {
             ContentUnavailableView("No Locations", systemImage: "mappin.slash")
                 .transition(.opacity)
         case .loaded(let locations):
-            // shortcut: rows are identified by value because the feed has no ids; switch to ids if it gets them.
-            List(Array(locations.enumerated()), id: \.element) { index, location in
+            // The feed has no ids and may repeat a location, so rows are identified by position.
+            List(Array(locations.enumerated()), id: \.offset) { index, location in
                 LocationRow(location: location) {
                     open(location)
                 }
-                .reveal(index: index)
+                .reveal(index: index, when: isListRevealed)
                 .listRowBackground(Color(.paper))
             }
             .scrollContentBackground(.hidden)
             .refreshable {
                 await model.refresh()
             }
+            .onAppear { isListRevealed = true }
+            .onDisappear { isListRevealed = false }
             .transition(.opacity)
         }
     }

@@ -8,7 +8,7 @@
 import Foundation
 
 /// A point on Earth, from the locations feed or entered by the user.
-struct Location: Decodable, Hashable, Sendable {
+struct Location: Decodable, Equatable, Sendable {
     static let latitudeRange = -90.0...90.0
     static let longitudeRange = -180.0...180.0
 
