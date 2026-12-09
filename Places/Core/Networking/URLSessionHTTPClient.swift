@@ -16,7 +16,9 @@ struct URLSessionHTTPClient: HTTPClient {
     }
 
     func data(from url: URL) async throws -> Data {
-        let (data, response) = try await session.data(from: url)
+        // The local cache would answer a pull to refresh with the old body for as long as the server allows.
+        let request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
+        let (data, response) = try await session.data(for: request)
         guard let status = (response as? HTTPURLResponse)?.statusCode else {
             throw HTTPError.notHTTP
         }
