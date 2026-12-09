@@ -109,9 +109,14 @@ Places/
       CoordinateField.swift            One labeled coordinate field, used twice
   Resources/Assets.xcassets            Theme colors, light and dark
   Localizable.xcstrings                English and Dutch
-PlacesTests/
+PlacesTests/                           Mirrors the folders of the app
+  App/
+  Core/Networking/
+  Features/Locations/
+  Wikipedia/
   Support/                             Stubs, a spy and fixtures
 PlacesUITests/                         Click-through tests, including the jump into Wikipedia
+  Support/                             Base class that launches the app with fixed data
 ```
 
 ### Extending it
