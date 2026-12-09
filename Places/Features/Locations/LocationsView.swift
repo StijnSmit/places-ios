@@ -62,7 +62,7 @@ struct LocationsView: View {
                 Button("Try Again") {
                     Task { await model.load() }
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedProminent)
             }
             .transition(.opacity)
         case .loaded(let locations) where locations.isEmpty:

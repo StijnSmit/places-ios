@@ -17,7 +17,7 @@ struct LocationsHeader: View {
                 .accessibilityAddTraits(.isHeader)
             Text("Pick a location to explore it in Wikipedia.")
                 .font(.callout)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color(.secondaryText))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 20)

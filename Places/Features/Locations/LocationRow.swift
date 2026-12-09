@@ -25,10 +25,10 @@ struct LocationRow: View {
                         .font(.headline)
                         .fontDesign(.serif)
                         .italic(isUnnamed)
-                        .foregroundStyle(isUnnamed ? .secondary : .primary)
+                        .foregroundStyle(isUnnamed ? Color(.secondaryText) : .primary)
                     Text(verbatim: "\(latitude), \(longitude)")
                         .font(.subheadline.monospacedDigit())
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Color(.secondaryText))
                 }
                 Spacer(minLength: 8)
                 Image(systemName: "arrow.up.right")
